@@ -51,6 +51,22 @@ def extract_title(html_content):
     return ""
 
 
+def _node_text(node):
+    """Vrátí otextovaný obsah uzlu; None, pokud uzel neexistuje."""
+    return node.get_text(strip=True) if node is not None else None
+
+
+def _nodes_text(nodes):
+    """Spojí texty nalezených uzlů, každý na samostatný řádek."""
+    return "\n".join(n.get_text(strip=True) for n in nodes)
+
+
+def _join_perex_body(perex_text, body_text):
+    """Spojí perex a tělo článku; prázdné části vynechá."""
+    casti = [cast for cast in (perex_text, body_text) if cast]
+    return "\n\n".join(casti) if casti else None
+
+
 def extract_body_text(html_content):
     """
     Extrahuje hlavní textový obsah z HTML.
@@ -84,168 +100,157 @@ def extract_body_text(html_content):
         site_name = meta_tag.get("content")
 
     if site_name == "iDNES.cz" or site_name == "Lidovky.cz" or site_name == "Expres.cz":
-        desc = soup.select_one('div.opener[itemprop="description"]')
-        body = soup.select_one('div[itemprop="articleBody"]')
-        desc_text = desc.get_text(strip=True)
-        body_text = body.get_text(strip=True)
-        # print(desc_text, body_text)  # DEBUG
-        return f"{desc_text}\n\n{body_text}"
+        desc_text = _node_text(soup.select_one('div.opener[itemprop="description"]'))
+        body_text = _node_text(soup.select_one('div[itemprop="articleBody"]'))
+        vysledek = _join_perex_body(desc_text, body_text)
+        if vysledek:
+            return vysledek
 
     # český rozhlas (plus.rozhlas.cz)
     # meta_tag = soup.find("meta", attrs={"property": "og:site_name", "content": "Plus"})
     if site_name == "Plus":
-        desc = soup.select_one('div.field.field-perex')
-        body = soup.select_one('div.field.body')
-        desc_text = desc.get_text(strip=True)
-        body_text = body.get_text(strip=True)
-        # print(desc_text, body_text)  # DEBUG
-        return f"{desc_text}\n\n{body_text}"
+        desc_text = _node_text(soup.select_one('div.field.field-perex'))
+        body_text = _node_text(soup.select_one('div.field.body'))
+        vysledek = _join_perex_body(desc_text, body_text)
+        if vysledek:
+            return vysledek
 
     # denník.cz
     if site_name == "www.denik.cz":
-        desc = soup.select_one('p.text-xl.js-article-perex.scroll-mt-24')
-        body = soup.select_one('div.article-body-blocks.js-article-perex')
-        desc_text = desc.get_text(strip=True)
-        body_text = body.get_text(strip=True)
-        # print(desc_text, body_text)  # DEBUG
-        return f"{desc_text}\n\n{body_text}"
+        desc_text = _node_text(soup.select_one('p.text-xl.js-article-perex.scroll-mt-24'))
+        body_text = _node_text(soup.select_one('div.article-body-blocks.js-article-perex'))
+        vysledek = _join_perex_body(desc_text, body_text)
+        if vysledek:
+            return vysledek
 
     # eurozpravy.cz
     if site_name == "EuroZprávy.cz":
-        body = soup.select('div.b-article-body__text.u-last-m0')
-        body_text = ""
-        for b in body:
-            body_text += f"{b.get_text(strip=True)}\n"
-
-        return body_text
+        body_text = _nodes_text(soup.select('div.b-article-body__text.u-last-m0'))
+        if body_text:
+            return body_text
 
     # parlamentnílisty.cz
     if site_name == "parlamentnilisty.cz":
-        desc = soup.select_one('p.brief')
-        body = soup.select_one('div.article-container')
-        desc_text = desc.get_text(strip=True)
-        body_text = body.get_text(strip=True)
-        # print(desc_text, body_text)  # DEBUG
-        return f"{desc_text}\n\n{body_text}"
+        desc_text = _node_text(soup.select_one('p.brief'))
+        body_text = _node_text(soup.select_one('div.article-container'))
+        vysledek = _join_perex_body(desc_text, body_text)
+        if vysledek:
+            return vysledek
 
     if site_name == "Hospodářské noviny (HN.cz)":
-        body = soup.select_one('div.article-body-part.free-part')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.article-body-part.free-part'))
+        if body_text:
+            return body_text
 
     if site_name == "Lupa.cz":
-        body = soup.select_one('div.layout-article-content')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.layout-article-content'))
+        if body_text:
+            return body_text
 
     if site_name == "Ekolist.cz" or site_name == "Charita Česká republika":
-        body = soup.select('p')
-        body_text = ""
-        for b in body:
-            body_text += f"{b.get_text(strip=True)}\n"
-
-        return body_text
+        body_text = _nodes_text(soup.select('p'))
+        if body_text:
+            return body_text
 
     if site_name == "Radio Wave" or site_name == "Hradec Králové":
-        desc = soup.select_one('div.field.field-perex')
-        body = soup.select_one('div.field.body')
-        desc_text = desc.get_text(strip=True)
-        body_text = body.get_text(strip=True)
-        # print(desc_text, body_text)  # DEBUG
-        return f"{desc_text}\n\n{body_text}"
+        desc_text = _node_text(soup.select_one('div.field.field-perex'))
+        body_text = _node_text(soup.select_one('div.field.body'))
+        vysledek = _join_perex_body(desc_text, body_text)
+        if vysledek:
+            return vysledek
 
     if site_name == "WHAT news - První lifestylové noviny":
-        body = soup.select_one('div.post-content.cf.entry-content.content-spacious')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.post-content.cf.entry-content.content-spacious'))
+        if body_text:
+            return body_text
 
     if site_name == "Viral Svět":
-        body = soup.select_one('div.entry-content')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.entry-content'))
+        if body_text:
+            return body_text
 
     if site_name == "Ekonomický deník":
-        body = soup.select_one('div.prose.post-content')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.prose.post-content'))
+        if body_text:
+            return body_text
 
     if site_name == "oPojištění":
-        body = soup.select_one('div.article-detail')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.article-detail'))
+        if body_text:
+            return body_text
 
     if site_name == "Podnikatel.cz" or site_name == "Finance.cz":
-        body = soup.select_one('div.detail__article')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.detail__article'))
+        if body_text:
+            return body_text
 
     if site_name == "Radio Prague International":
-        body = soup.select_one('div.field.body')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.field.body'))
+        if body_text:
+            return body_text
 
     if site_name == "Globe24.cz":
-        body = soup.select_one('div.article-body__content.u-font-secondary')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.article-body__content.u-font-secondary'))
+        if body_text:
+            return body_text
 
     if site_name == "Aktuálně.cz - Víte, co se právě děje":
-        body = soup.select_one('div.article__content')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.article__content'))
+        if body_text:
+            return body_text
 
     if site_name == "Život v Česku":
-        perex = soup.select_one('span.article-perex')
-        perex_text = perex.get_text(strip=True)
-        body = soup.select('p')
-        body_text = ""
-        for b in body:
-            body_text += f"{b.get_text(strip=True)}\n"
-        return f"{perex_text}\n\n{body_text}"
+        perex_text = _node_text(soup.select_one('span.article-perex')) or ""
+        body_text = _nodes_text(soup.select('p'))
+        vysledek = _join_perex_body(perex_text, body_text)
+        if vysledek:
+            return vysledek
 
     if site_name == "Svět hospodářství":
-        body = soup.select_one('div.single__content')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.single__content'))
+        if body_text:
+            return body_text
 
     if site_name == "hudebniknihovna.cz":
-        body = soup.select_one('div.contentNew')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.contentNew'))
+        if body_text:
+            return body_text
 
     if site_name == "www.agroportal24h.cz":
-        body = soup.select_one('div.article-body')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.article-body'))
+        if body_text:
+            return body_text
 
     if site_name == "BUSINESS DAILY NEWS : BYZNYS NOVINY":
-        body = soup.select_one('div.main-post')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.main-post'))
+        if body_text:
+            return body_text
 
     # news-detail__content textpage
     t = soup.find("meta", property="og:url")
     if t:
-        url = t.get("content")
+        url = t.get("content") or ""
         if "mo.gov.cz" in url:
-            body = soup.select_one('div.news-detail__content.textpage')
-            body_text = body.get_text(strip=True)
-            return body_text
+            body_text = _node_text(soup.select_one('div.news-detail__content.textpage'))
+            if body_text:
+                return body_text
 
     # kurzy.cz
     if soup.select_one('meta[name="author"][content="Kurzy.cz"]'):
-        body = soup.select("#zprava")
-        return body[0].text
+        body_text = _node_text(soup.select_one("#zprava"))
+        if body_text:
+            return body_text
 
     if soup.select_one('meta[name="author"][content="CZDEFENCE"]'):
-        body = soup.select("#t")
-        return body[0].text
+        body_text = _node_text(soup.select_one("#t"))
+        if body_text:
+            return body_text
 
     # refresher.cz
     if soup.select_one('meta[name="author"][content="REFRESHER"]'):
-        body = soup.select_one('div.article__content-area')
-        body_text = body.get_text(strip=True)
-        return body_text
+        body_text = _node_text(soup.select_one('div.article__content-area'))
+        if body_text:
+            return body_text
 
     # ropoznávání podle toho, odkud bere CSS
     link_tag = soup.select_one('link[rel="canonical"]')
@@ -253,16 +258,13 @@ def extract_body_text(html_content):
         url = link_tag["href"]
         # valasskemezirici.cz
         if "valasskemezirici" in url:
-            body = soup.select_one('div.editor.text-to-speech')
-            body_text = body.get_text(strip=True)
-            body_text = body_text.replace("\r\n", "")
-            return body_text
+            body_text = _node_text(soup.select_one('div.editor.text-to-speech'))
+            if body_text:
+                return body_text.replace("\r\n", "")
         if "ctidoma.cz" in url:
-            body = soup.select('p')
-            body_text = ""
-            for b in body:
-                body_text += f"{b.get_text(strip=True)}\n"
-            return body_text
+            body_text = _nodes_text(soup.select('p'))
+            if body_text:
+                return body_text
 
     # Odstranit scripty a style tagy
     for tag in list(soup.find_all(["script", "style"])):

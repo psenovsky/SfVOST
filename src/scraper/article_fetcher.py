@@ -255,17 +255,25 @@ def nacti_z_ukazku_csv(cesta_csv):
         # nelze scrapovat – řádek se do výstupu zkopíruje jako sledované sloupce
         # (včetně případných prázdných hodnot) a Paywall se nastaví na 'ne'.
         if raw_radek.get("Typ média") == "Online":
-            if raw_radek["Plné znění"] == "":
-                if raw_radek["Zdroj"] in ("czpravy.cz", "auto.tn.nova.cz", "tn.cz", "tnbiz.cz", "cssd.cz", "cz.sputniknews.com", "vrbnopp.cz", "belkovice-lastany.cz", "enviweb.cz", "firststyle.cz", "mesto-beroun.cz", "asocr.cz", "mediashow.cz", "praha16.eu", "energy-hub.cz", "irozhlas.cz", "halonoviny.cz", "aeronet.news", "ruik.cz", "euro.cz"):
-                    print(f"❌ {raw_radek['Zdroj']} není funkční, přeskakuji scrapování plného textu")
+            plne_zneni = raw_radek.get("Plné znění") or ""
+            url = (raw_radek.get("Originální internetový zdroj") or "").strip()
+
+            if plne_zneni == "":
+                if raw_radek.get("Zdroj") in ("czpravy.cz", "auto.tn.nova.cz", "tn.cz", "tnbiz.cz", "cssd.cz", "cz.sputniknews.com", "vrbnopp.cz", "belkovice-lastany.cz", "enviweb.cz", "firststyle.cz", "mesto-beroun.cz", "asocr.cz", "mediashow.cz", "praha16.eu", "energy-hub.cz", "irozhlas.cz", "halonoviny.cz", "aeronet.news", "ruik.cz", "euro.cz"):
+                    print(f"❌ {raw_radek.get('Zdroj')} není funkční, přeskakuji scrapování plného textu")
                     vysledek["Plné znění"] = ""
                     vysledek["Paywall"] = False
+                elif not is_valid_url(url):
+                    # Bez platné URL nelze článek načíst – řádek se pouze zkopíruje
+                    print(f"⚠️ {raw_radek.get('Zdroj')} nemá platnou URL ({url!r}), přeskakuji scrapování plného textu")
+                    vysledek["Plné znění"] = ""
+                    vysledek["Paywall"] = "ne"
                 else:
-                    t = nacit_artikl(raw_radek["Originální internetový zdroj"])
-                    vysledek["Plné znění"] = t["text"]
-                    vysledek["Paywall"] = t["paywall"]
+                    t = nacit_artikl(url)
+                    vysledek["Plné znění"] = t.get("text", "")
+                    vysledek["Paywall"] = t.get("paywall", "ne")
             else:
-                vysledek["Plné znění"] = raw_radek["Plné znění"]
+                vysledek["Plné znění"] = plne_zneni
                 vysledek["Paywall"] = "ne"
         else:
             print(f"⏭️ {raw_radek.get('Typ média')} – zdroj není online, přeskakuji scrapování plného textu")
