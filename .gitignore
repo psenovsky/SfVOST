@@ -12,6 +12,7 @@ data/*.html
 
 #ignore python cache
 __pycache__/
+.pytest_cache/
 
 #ignore python coverage
 .coverage

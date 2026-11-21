@@ -711,6 +711,16 @@ Další interakce s uživatelem probíhá pomocí GUI.
 
 Upozorňuji, že implementace GUI je nutno považovat za experimentální, což znamená jednak, že může obsahovat chyby, jednak že její chování není optimální. Např.  informace o průběhu analýz, nebo toho, že funkce programu skončila s analýzou se nezobrazují v GUI, ale na příkazové řádce.
 
+## Testy
+
+Automatizované Python testy jsou v adresáři `tests/` a spouští se z kořene repozitáře:
+
+```bash
+uv run pytest
+```
+
+Síťové diagnostiky (`tests/diagnostika/`) a kontrolní R skripty (`tests/R/`) se spouštějí ručně. Podrobnosti jsou v [tests/README.md](tests/README.md).
+
 ## Licence k použitým modelům
 
 Před použitím prostudujte licence k jednotlivým modelům. Dle způsobu, jakým hodláte systém nasadit, může být nutné jeden nebo více modelů nahradit jinými, které např. připouštějí Vámi plánovaný způsob nasazení.
