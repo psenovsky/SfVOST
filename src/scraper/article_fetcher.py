@@ -259,7 +259,7 @@ def nacti_z_ukazku_csv(cesta_csv):
             url = (raw_radek.get("Originální internetový zdroj") or "").strip()
 
             if plne_zneni == "":
-                if raw_radek.get("Zdroj") in ("czpravy.cz", "auto.tn.nova.cz", "tn.cz", "tnbiz.cz", "cssd.cz", "cz.sputniknews.com", "vrbnopp.cz", "belkovice-lastany.cz", "enviweb.cz", "firststyle.cz", "mesto-beroun.cz", "asocr.cz", "mediashow.cz", "praha16.eu", "energy-hub.cz", "irozhlas.cz", "halonoviny.cz", "aeronet.news", "ruik.cz", "euro.cz"):
+                if raw_radek.get("Zdroj") in ("czpravy.cz", "auto.tn.nova.cz", "tn.cz", "tnbiz.cz", "cssd.cz", "cz.sputniknews.com", "vrbnopp.cz", "belkovice-lastany.cz", "enviweb.cz", "firststyle.cz", "mesto-beroun.cz", "asocr.cz", "mediashow.cz", "praha16.eu", "energy-hub.cz", "irozhlas.cz", "halonoviny.cz", "aeronet.news", "ruik.cz", "euro.cz", "ceska-media.cz", "magazin.aktualne.cz"):
                     print(f"❌ {raw_radek.get('Zdroj')} není funkční, přeskakuji scrapování plného textu")
                     vysledek["Plné znění"] = ""
                     vysledek["Paywall"] = False

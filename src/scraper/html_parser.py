@@ -27,6 +27,44 @@ def _remove_binary_garble(html):
     return _re.sub(r'[\x00-\x1f]', '', html)
 
 
+def _strip_residual_html(text):
+    """
+    Odstraní z textu uzlu zbytky HTML značek a entit.
+
+    Některé staré weby (např. archiv rozhlasu) ukládají do textového uzlu
+    vnořené značky jako obyčejný text. get_text() je proto neodstraní – musíme
+    je vyčistit sami, ještě než se text vrátí z site-specific strategie.
+    """
+    if not text:
+        return text
+    # Nejdřív dekódovat entity (&lt;br&gt;, &nbsp;, &amp;, ...) – v CDATA
+    # jsou značky uložené právě takhle a bez dekódování by je regex neviděl.
+    text = _decode_html_entities(text)
+    # Odstranit celé bloky <style>/<script> včetně obsahu. V CDATA se chovají
+    # jako text, takže get_text() je nechá a uvnitř by zůstalo CSS/JS.
+    text = _re.sub(
+        r'<(style|script)\b[^>]*>.*?</\1\s*>',
+        ' ',
+        text,
+        flags=_re.IGNORECASE | _re.DOTALL,
+    )
+    # Také neuzavřené / osiřelé bloky (např. ukrácený CDATA obsah)
+    text = _re.sub(r'<(style|script)\b[^>]*>', ' ', text, flags=_re.IGNORECASE)
+    # Odstranit HTML komentáře (i v CDATA, kde mohou chybět uzavírací -->)
+    text = _re.sub(r'<!--.*?-->', ' ', text, flags=_re.DOTALL)
+    text = _re.sub(r'<!--[^\n>]*', ' ', text)
+    # Odstranit zbylé značky (<br />, <p>, <a href="...">, ...)
+    text = _re.sub(r'<[^>]+>', ' ', text)
+    # Případné dvojitě zakódované entity (&amp;nbsp;) dekódujeme ještě jednou
+    text = _decode_html_entities(text)
+    # Odstranit Unicode whitespace (nbsp, thin space, ...) a sjednotit mezery
+    text = ''.join(ch for ch in text if ch not in UNICODE_WHITESPACE)
+    # Starý rozhlas přilepuje za článek patičku celého webu (uvozenou BOM)
+    # a zbytky oddělovačů CDATA -->. Uřízneme je, aby se nedostaly do textu.
+    if '\ufeff' in text:
+        text = text.split('\ufeff', 1)[0]
+    text = text.replace('-->', ' ')
+    return _re.sub(r'\s+', ' ', text).strip()
 
 
 def extract_title(html_content):
@@ -52,19 +90,31 @@ def extract_title(html_content):
 
 
 def _node_text(node):
-    """Vrátí otextovaný obsah uzlu; None, pokud uzel neexistuje."""
-    return node.get_text(strip=True) if node is not None else None
+    """Vrátí vyčištěný text uzlu; None, pokud uzel neexistuje."""
+    if node is None:
+        return None
+    return _strip_residual_html(node.get_text()) or None
 
 
 def _nodes_text(nodes):
-    """Spojí texty nalezených uzlů, každý na samostatný řádek."""
-    return "\n".join(n.get_text(strip=True) for n in nodes)
+    """Spojí vyčištěné texty uzlů, každý na samostatný řádek."""
+    return "\n".join(text for text in (_strip_residual_html(n.get_text()) for n in nodes) if text)
 
 
 def _join_perex_body(perex_text, body_text):
-    """Spojí perex a tělo článku; prázdné části vynechá."""
+    """
+    Spojí perex a tělo článku; prázdné části vynechá.
+
+    Pojistka: pokud by i po čištění v textu zůstala značka, odstraní ji,
+    aby se žádná site-specific větev nemohla vrátit s HTML tagy.
+    """
     casti = [cast for cast in (perex_text, body_text) if cast]
-    return "\n\n".join(casti) if casti else None
+    if not casti:
+        return None
+    vysledek = "\n\n".join(casti)
+    if _re.search(r'</?[a-zA-Z][^>]*>', vysledek):
+        vysledek = _strip_residual_html(vysledek)
+    return vysledek
 
 
 def extract_body_text(html_content):
@@ -152,9 +202,15 @@ def extract_body_text(html_content):
         if body_text:
             return body_text
 
-    if site_name == "Radio Wave" or site_name == "Hradec Králové":
+    if site_name == "Radio Wave" or site_name == "Hradec Králové" or site_name == "Ostrava":
+        body_node = soup.select_one('div.field.body')
+        if body_node is not None:
+            # Starý rozhlas vkládá do těla HTML komentáře, které get_text()
+            # jinak vrátí jako součást textu článku.
+            for comment in list(body_node.find_all(string=lambda s: isinstance(s, _bs4.Comment))):
+                comment.extract()
         desc_text = _node_text(soup.select_one('div.field.field-perex'))
-        body_text = _node_text(soup.select_one('div.field.body'))
+        body_text = _node_text(body_node)
         vysledek = _join_perex_body(desc_text, body_text)
         if vysledek:
             return vysledek
