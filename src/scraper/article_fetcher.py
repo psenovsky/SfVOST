@@ -109,6 +109,30 @@ def nacit_artikl(url, timeout=30):
         "Accept-Language": "cs-CZ,cs;q=0.9,en;q=0.8",
     }
 
+    headers_jvpress = {
+        "accept": (
+            "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,"
+            "image/avif,image/webp,image/apng,*/*;q=0.8,"
+            "application/signed-exchange;v=b3;q=0.7"
+        ),
+        "accept-encoding": "gzip, deflate",
+        "accept-language": "cs,en;q=0.9,sk;q=0.8,ja;q=0.7",
+        "cache-control": "max-age=0",
+        "priority": "u=0, i",
+        "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"macOS\"",
+        "sec-fetch-dest": "document",
+        "sec-fetch-mode": "navigate",
+        "sec-fetch-site": "none",
+        "sec-fetch-user": "?1",
+        "upgrade-insecure-requests": "1",
+        "user-agent": (
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+        ),
+    }
+
     # Cookie, která iDNES říká, že byl udělen souhlas
     cookies = {
         # souhlas pro iDnes, Expres.cz (obecně vydavatelství Marfa)
@@ -129,6 +153,8 @@ def nacit_artikl(url, timeout=30):
     try:
         if "ct24." in url:
             response = requests.get(url)
+        elif "jvpress." in url:
+            response = requests.get(url, headers=headers_jvpress, cookies=cookies)
         else:
             response = requests.get(url, cookies=cookies)
         response.raise_for_status()
