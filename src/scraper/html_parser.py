@@ -350,6 +350,26 @@ def extract_body_text(html_content):
         if body_text:
             return body_text
 
+    if site_name == "Extra.cz":
+        perex_text = _node_text(soup.select_one('div.post--perex'))
+        body_node = soup.select_one('div.post__body')
+        if body_node is not None:
+            # Extra.cz vkládá tělo článku do vnořených <p> tagů; get_text() na
+            # rodiči i potomcích by stejný text vrátil vícekrát.
+            for sel in [
+                '.post--perex', '.post__meta', '.under-perex-1-ad-wrapper',
+                '.article-in-post', '.ui-tips-widget-component',
+                '.ui-gallery-stripe', '.video-thumbnail-container',
+                'script', 'style', 'div.my-3',
+            ]:
+                for n in body_node.select(sel):
+                    n.decompose()
+            paras = [p for p in body_node.select('p') if not p.find_parent('p')]
+            body_text = _nodes_text(paras)
+            vysledek = _join_perex_body(perex_text, body_text)
+            if vysledek:
+                return vysledek
+
     # news-detail__content textpage
     t = soup.find("meta", property="og:url")
     if t:
