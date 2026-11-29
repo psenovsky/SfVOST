@@ -149,7 +149,7 @@ def extract_body_text(html_content):
     if meta_tag:
         site_name = meta_tag.get("content")
 
-    if site_name == "iDNES.cz" or site_name == "Lidovky.cz" or site_name == "Expres.cz":
+    if site_name == "iDNES.cz" or site_name == "Lidovky.cz" or site_name == "Expres.cz" or site_name == "Metro.cz":
         desc_text = _node_text(soup.select_one('div.opener[itemprop="description"]'))
         body_text = _node_text(soup.select_one('div[itemprop="articleBody"]'))
         vysledek = _join_perex_body(desc_text, body_text)
@@ -288,6 +288,64 @@ def extract_body_text(html_content):
         vysledek = _join_perex_body(perex_text, body_text)
         if vysledek:
             return vysledek
+
+    if site_name == "Obnovitelně":
+        # Next.js/RSC: článek je v JSON payloadu ve <script>, ne v HTML DOM.
+        # Hledáme hlavní blogArticle (má perex + content) – další články na stránce
+        # (most read, podobné) mají jinou strukturu, takže je nevybereme.
+        m = _re.search(
+            r'"blogArticle"\s*:\s*\{.*?"id"\s*:\s*\d+.*?"perex"\s*:\s*"((?:\\.|[^"\\])*)".*?"content"\s*:\s*"((?:\\.|[^"\\])*)"',
+            html_content,
+            _re.S,
+        )
+        if m:
+            try:
+                import json as _json_mod
+                perex = _json_mod.loads('"' + m.group(1) + '"')
+                content_raw = _json_mod.loads('"' + m.group(2) + '"')
+                blocks = _json_mod.loads(content_raw)
+
+                def _obnovitelne_block_text(block):
+                    btype = block.get("type")
+                    if btype in ("paragraph", "h2", "h3", "h4"):
+                        parts = []
+                        for child in block.get("children", []):
+                            if child.get("type") == "link":
+                                parts.append("".join(x.get("text", "") for x in child.get("children", [])))
+                            else:
+                                parts.append(child.get("text", ""))
+                        return "".join(parts).strip()
+                    if btype == "bulleted-list":
+                        items = []
+                        for li in block.get("children", []):
+                            parts = []
+                            for child in li.get("children", []):
+                                if child.get("type") == "link":
+                                    parts.append("".join(x.get("text", "") for x in child.get("children", [])))
+                                else:
+                                    parts.append(child.get("text", ""))
+                            text = "".join(parts).strip()
+                            if text:
+                                items.append(text)
+                        return "\n".join(items)
+                    return ""
+
+                texts = [perex.strip()] if perex and perex.strip() else []
+                for block in blocks if isinstance(blocks, list) else []:
+                    text = _obnovitelne_block_text(block)
+                    if text:
+                        texts.append(text)
+                body_text = "\n\n".join(texts).strip()
+                if body_text:
+                    return body_text
+            except Exception:
+                pass
+
+    if site_name == "WN24.cz":
+        # todo implement
+        body_text = _nodes_text(soup.select('p.wp-block-paragraph'))
+        if body_text:
+            return body_text
 
     # news-detail__content textpage
     t = soup.find("meta", property="og:url")
