@@ -202,7 +202,7 @@ def extract_body_text(html_content):
         if body_text:
             return body_text
 
-    if site_name == "Radio Wave" or site_name == "Hradec Králové" or site_name == "Ostrava":
+    if site_name == "Radio Wave" or site_name == "Hradec Králové" or site_name == "Ostrava" or site_name == "Radiožurnál":
         body_node = soup.select_one('div.field.body')
         if body_node is not None:
             # Starý rozhlas vkládá do těla HTML komentáře, které get_text()
@@ -281,6 +281,13 @@ def extract_body_text(html_content):
         body_text = _node_text(soup.select_one('div.main-post'))
         if body_text:
             return body_text
+
+    if site_name == "newsbox.cz":
+        perex_text = _node_text(soup.select_one('div.articleAnnotation')) or ""
+        body_text = _nodes_text(soup.select_one('div.articleContent'))
+        vysledek = _join_perex_body(perex_text, body_text)
+        if vysledek:
+            return vysledek
 
     # news-detail__content textpage
     t = soup.find("meta", property="og:url")
