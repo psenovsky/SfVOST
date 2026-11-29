@@ -116,7 +116,6 @@ def _join_perex_body(perex_text, body_text):
         vysledek = _strip_residual_html(vysledek)
     return vysledek
 
-
 def extract_body_text(html_content):
     """
     Extrahuje hlavní textový obsah z HTML.
@@ -147,7 +146,7 @@ def extract_body_text(html_content):
     meta_tag = soup.find("meta", property="og:site_name")
     site_name = ""
     if meta_tag:
-        site_name = meta_tag.get("content")
+        site_name = meta_tag.get("content") or ""
 
     if site_name == "iDNES.cz" or site_name == "Lidovky.cz" or site_name == "Expres.cz" or site_name == "Metro.cz":
         desc_text = _node_text(soup.select_one('div.opener[itemprop="description"]'))
@@ -343,6 +342,11 @@ def extract_body_text(html_content):
 
     if site_name == "WN24.cz":
         body_text = _nodes_text(soup.select('p.wp-block-paragraph'))
+        if body_text:
+            return body_text
+
+    if site_name == "Frekvence 1":
+        body_text = _nodes_text(soup.select('p'))
         if body_text:
             return body_text
 
