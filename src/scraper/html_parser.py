@@ -342,7 +342,6 @@ def extract_body_text(html_content):
                 pass
 
     if site_name == "WN24.cz":
-        # todo implement
         body_text = _nodes_text(soup.select('p.wp-block-paragraph'))
         if body_text:
             return body_text
