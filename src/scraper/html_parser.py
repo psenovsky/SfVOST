@@ -370,6 +370,14 @@ def extract_body_text(html_content):
             if vysledek:
                 return vysledek
 
+    if site_name == "stars24.cz":
+        # TODO implement
+        perex_text = _node_text(soup.select_one('div.b-article-detail__annotation'))
+        body_text = _node_text(soup.select_one('div.b-article-detail__content'))
+        vysledek = _join_perex_body(perex_text, body_text)
+        if vysledek:
+            return vysledek
+
     # news-detail__content textpage
     t = soup.find("meta", property="og:url")
     if t:
