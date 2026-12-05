@@ -201,7 +201,8 @@ def extract_body_text(html_content):
         if body_text:
             return body_text
 
-    if site_name == "Radio Wave" or site_name == "Hradec Králové" or site_name == "Ostrava" or site_name == "Radiožurnál":
+    # různé verze ČRo, jeden redakční systém
+    if site_name == "Radio Wave" or site_name == "Hradec Králové" or site_name == "Ostrava" or site_name == "Radiožurnál" or site_name == "Karlovy Vary":
         body_node = soup.select_one('div.field.body')
         if body_node is not None:
             # Starý rozhlas vkládá do těla HTML komentáře, které get_text()
