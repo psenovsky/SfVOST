@@ -420,6 +420,12 @@ def extract_body_text(html_content):
         if body_text:
             return body_text
 
+    # magazín PATRIOT
+    if soup.select_one('meta[name="description"][content="Magazín PATRIOT – to nejlepší z našeho kraje!"]'):
+        body_text = _node_text(soup.select_one('div.Content'))
+        if body_text:
+            return body_text
+
     # ropoznávání podle toho, odkud bere CSS
     link_tag = soup.select_one('link[rel="canonical"]')
     if link_tag and link_tag.has_attr("href"):
