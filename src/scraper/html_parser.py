@@ -414,6 +414,12 @@ def extract_body_text(html_content):
         if vysledek:
             return vysledek
 
+    # fxstreet.cz
+    if soup.select_one('meta[name="copyright"][content="FXStreet www.fxstreet.cz"]'):
+        body_text = _node_text(soup.select_one('div.clsMemo'))
+        if body_text:
+            return body_text
+
     # ropoznávání podle toho, odkud bere CSS
     link_tag = soup.select_one('link[rel="canonical"]')
     if link_tag and link_tag.has_attr("href"):
