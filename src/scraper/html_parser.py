@@ -394,6 +394,7 @@ def extract_body_text(html_content):
         if body_text:
             return body_text
 
+    # CZDEFENCE
     if soup.select_one('meta[name="author"][content="CZDEFENCE"]'):
         body_text = _node_text(soup.select_one("#t"))
         if body_text:
@@ -404,6 +405,14 @@ def extract_body_text(html_content):
         body_text = _node_text(soup.select_one('div.article__content-area'))
         if body_text:
             return body_text
+
+    # lp-life.cz
+    if soup.select_one('meta[property="dc:publisher"][content="LP-Life.cz"]'):
+        perex_text = _node_text(soup.select_one('div.article-full__perex'))
+        body_text = _node_text(soup.select_one('div.article-full__content'))
+        vysledek = _join_perex_body(perex_text, body_text)
+        if vysledek:
+            return vysledek
 
     # ropoznávání podle toho, odkud bere CSS
     link_tag = soup.select_one('link[rel="canonical"]')
