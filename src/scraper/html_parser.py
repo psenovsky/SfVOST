@@ -378,6 +378,13 @@ def extract_body_text(html_content):
         if vysledek:
             return vysledek
 
+    if site_name == "TZB-info":
+        perex_text = _node_text(soup.select_one('p#perex'))
+        body_text = _node_text(soup.select_one('div.ct'))
+        vysledek = _join_perex_body(perex_text, body_text)
+        if vysledek:
+            return vysledek
+
     # news-detail__content textpage
     t = soup.find("meta", property="og:url")
     if t:
