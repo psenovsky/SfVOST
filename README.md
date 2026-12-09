@@ -57,7 +57,7 @@ Pro inicializaci projektu postupujte takto:
 
 ```bash
 # ve složce pro projekt
-git clone https://github.com/psenovsky/SfVOST/tree/main
+git clone https://github.com/psenovsky/SfVOST/
 uv sync
 ```
 
