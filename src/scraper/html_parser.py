@@ -387,6 +387,13 @@ def extract_body_text(html_content):
             body_text = _node_text(soup.select_one('div.news-detail__content.textpage'))
             if body_text:
                 return body_text
+        elif "report.cz" in url:
+            meta = soup.find("meta", attrs={"property": "og:description"})
+            perex_text = meta["content"] if meta and meta.has_attr("content") else None
+            body_text = _nodes_text(soup.select('div.structure-content'))
+            vysledek = _join_perex_body(perex_text, body_text)
+            if vysledek:
+                return vysledek
 
     # kurzy.cz
     if soup.select_one('meta[name="author"][content="Kurzy.cz"]'):
@@ -425,6 +432,14 @@ def extract_body_text(html_content):
         body_text = _node_text(soup.select_one('div.Content'))
         if body_text:
             return body_text
+
+    # Město Šternberk
+    if soup.select_one('meta[name="author"][content="Město Šternberk"]'):
+        perex_text = _node_text(soup.select_one('p#action-detail'))
+        body_text = _node_text(soup.select_one('div.event-text'))
+        vysledek = _join_perex_body(perex_text, body_text)
+        if vysledek:
+            return vysledek
 
     # ropoznávání podle toho, odkud bere CSS
     link_tag = soup.select_one('link[rel="canonical"]')
