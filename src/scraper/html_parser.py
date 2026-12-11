@@ -385,6 +385,11 @@ def extract_body_text(html_content):
         if vysledek:
             return vysledek
 
+    if site_name == "CZ24.NEWS":
+        body_text = _nodes_text(soup.select('p'))
+        if body_text:
+            return body_text
+
     # news-detail__content textpage
     t = soup.find("meta", property="og:url")
     if t:
