@@ -529,7 +529,7 @@ uv run newton_one.py -c <cesta_k_CSV> -o <cesta_k_JSONL>
 Parametry:
 
 - `-h`, `--help`  - zobrazí nápovědu a skončí
-- `-c`, `--csv`   - cesta k semicolon-delimited CSV souboru **nebo** JSONL (výstup scraperu) (povinné)
+- `-c`, `--csv`   - cesta k středníkem oddělenému CSV souboru **nebo** JSONL (výstup scraperu) (povinné)
 - `-o`, `--output` - výstupní JSONL soubor (povinný)
 - `--opravit`     - vyčistí výstupní JSONL a skončí (viz [Navázání po přerušení](#navázání-po-přerušení))
 
