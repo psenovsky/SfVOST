@@ -136,9 +136,6 @@ def extract_body_text(html_content):
         Čistý text článku, nebo prázdný string pokud nelze extrahovat.
     """
     soup = _bs4.BeautifulSoup(html_content, "html.parser")
-    # DEBUG vypsání HTML stránky
-    # print(str(soup))
-    # exit() #DEBUG
 
     # iDnes.cz, lidovky.cz
     # meta_tag = soup.find("meta", attrs={"property": "og:site_name", "content": "iDNES.cz"})
